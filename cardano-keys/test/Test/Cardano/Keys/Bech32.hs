@@ -196,7 +196,7 @@ encodingTests =
     , pinned
         "bls_vk"
         (vk AsBlsKey)
-        "bls_vk1546k24pw4gq772u3p0cw4wjdnzs7tw9hnnzztkcglpuqwvksa2dush7xza0jw2ergjaj00zh96l3gq3w2f5fmnklen6y5q89h5d2t8d5g5tjzlttpusmxusknmnkryuv9zg5mh9evc772ndj3rnkp28pfu0jrwys"
+        "bls_vk1q46k24pw4gq772u3p0cw4wjdnzs7tw9hnnzztkcglpuqwvksa2dush7xza0jw2ergjaj00zh96l3gq3w2f5fmnklen6y5q89h5d2t8d5g5tjzlttpusmxusknmnkryuv9zg5mh9evc772ndj3rnkp28pfu85vhwfl98d604yx3pggrjw76ht28glwl5wt3dqlt0mgmccdaryfzvu0jl06m4d9vfckqct9y2twjq9rjatt5u0e6uta2zfwwkq35wm2sm0za7mevgandamkwdkmseqgarj74euvjlp628asjr3ds5yf7yqyjnlse"
     ]
  where
   pinned name v expected =
