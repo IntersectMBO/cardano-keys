@@ -42,27 +42,28 @@ write-ghc-environment-files: always
 jobs: $ncpus
 semaphore: True
 
--- Integration branch for cardano-node 11.3: pins upstream packages that are not
--- released yet. Bump these between merges and remove them before merging to master.
+-- TEMP Integration branch for cardano-node 11.3: pins upstream packages that
+-- are not released yet. Bump these between merges and remove them before
+-- merging to master.
+
+-- cardano-ledger/master with cardano-crypto-class 2.7 and cardano-crypto-leios 0.4
 source-repository-package
   type: git
   location: https://github.com/IntersectMBO/cardano-base.git
-  tag: e8f6fa9184a15022a33aff0dfcb0c9938cfe3323
-  --sha256: sha256-uL3wz3hE59bUmOWnDrrjoMz536rJ2ClplN+kJePv15w=
+  tag: 0e09588551fc519720cba17d1016c2f25666aff6
+  --sha256: sha256-TA3c9D4YPWzNE7HF/xNe7o2nEk7V5mo2jS5tdVo/iV4=
   subdir:
-    cardano-binary
+    cardano-base
     cardano-crypto-class
     cardano-crypto-leios
-    cardano-crypto-praos
 
--- This cardano-base commit has the cardano-crypto-class 2.7 API but still says 2.6.0.0.
-allow-older: cardano-keys:cardano-crypto-class
-
+-- cardano-ledger/master after merging cardano-ledger#6226, type-level BLS proof
+-- of possession, and the cardano-base it pins.
 source-repository-package
   type: git
   location: https://github.com/IntersectMBO/cardano-ledger.git
-  tag: fe62788b95a9e92c790101e8a4375b2e6da247a8
-  --sha256: sha256-CCOig7Aru4rFiGc5jqaS0pDMMaVTsTcPeOpm0i+kJ1k=
+  tag: b2fd7fdb01e58f0f3c517cdcdad6ad3645f9cea6
+  --sha256: sha256-C+35tZIPBqMdoa5wPLul9uX+TE0alkaXsKJJUOtO+Cg=
   subdir:
     eras/byron/crypto
     eras/byron/ledger/impl
