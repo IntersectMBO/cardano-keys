@@ -42,6 +42,40 @@ write-ghc-environment-files: always
 jobs: $ncpus
 semaphore: True
 
+-- TEMP Integration branch for cardano-node 11.3: pins upstream packages that
+-- are not released yet. Bump these between merges and remove them before
+-- merging to master.
+
+-- cardano-ledger/master with cardano-crypto-class 2.7 and cardano-crypto-leios 0.4
+source-repository-package
+  type: git
+  location: https://github.com/IntersectMBO/cardano-base.git
+  tag: 0e09588551fc519720cba17d1016c2f25666aff6
+  --sha256: sha256-TA3c9D4YPWzNE7HF/xNe7o2nEk7V5mo2jS5tdVo/iV4=
+  subdir:
+    cardano-base
+    cardano-crypto-class
+    cardano-crypto-leios
+
+-- cardano-ledger/master after merging cardano-ledger#6226, type-level BLS proof
+-- of possession, and the cardano-base it pins.
+source-repository-package
+  type: git
+  location: https://github.com/IntersectMBO/cardano-ledger.git
+  tag: b2fd7fdb01e58f0f3c517cdcdad6ad3645f9cea6
+  --sha256: sha256-C+35tZIPBqMdoa5wPLul9uX+TE0alkaXsKJJUOtO+Cg=
+  subdir:
+    eras/byron/crypto
+    eras/byron/ledger/impl
+    eras/shelley/impl
+    libs/cardano-data
+    libs/cardano-ledger-binary
+    libs/cardano-ledger-core
+    libs/cardano-protocol
+    libs/non-integral
+    libs/small-steps
+    libs/vector-map
+
 -- WASM compilation specific
 
 if arch(wasm32)
