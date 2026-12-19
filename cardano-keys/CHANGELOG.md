@@ -1,5 +1,19 @@
 # Changelog for cardano-keys
 
+## 11.1.0.0 -- 2026-12-19
+
+- Build against `cardano-crypto-class` 2.7. BLS verification keys now serialise uncompressed, which changes their `bls_vk` Bech32 encoding. Proofs of possession use the IETF `BLS_POP_` domain separation tag, so proofs made by earlier versions do not verify. The BLS text envelope types are spelled `Minimal-Signature-Size` instead of `Mininimal-Signature-Size`.
+  (breaking)
+  [PR 18](https://github.com/intersectmbo/cardano-keys/pull/18)
+
+- The error for a payment signing key that cannot be read now says "deserialise" instead of "serialise".
+  (bugfix)
+  [PR 13](https://github.com/intersectmbo/cardano-keys/pull/13)
+
+- `renderFileError` shows the file path once instead of twice when a file cannot be read.
+  (bugfix)
+  [PR 12](https://github.com/intersectmbo/cardano-keys/pull/12)
+
 ## 11.0.0.0 -- 2026-09-15
 
 - Add the key layer ported from `cardano-config` PR #13: the Cardano key types for every key role, with their raw-bytes, hex, CBOR and text-envelope serialisation.

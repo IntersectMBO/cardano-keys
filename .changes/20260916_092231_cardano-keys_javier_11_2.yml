@@ -1,5 +1,0 @@
-description: Bump ledger dependencies for cardano-node 11.2
-kind:
-- release
-pr: 8
-project: cardano-keys
