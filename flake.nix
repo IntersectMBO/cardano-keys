@@ -25,7 +25,7 @@
     };
 
     CHaP = {
-      url = "github:intersectmbo/cardano-haskell-packages/da98d3e46201ab7912b2ec8645e53189fd80bf33";
+      url = "github:intersectmbo/cardano-haskell-packages?ref=index-only";
       flake = false;
     };
 
@@ -111,89 +111,94 @@
 
         # We use cabalProject' to ensure we don't build the plan for
         # all systems.
-        cabalProject = nixpkgs.haskell-nix.cabalProject' ({config, ...}: {
-          src = ./.;
-          name = "cardano-keys";
-          compiler-nix-name = lib.mkDefault defaultCompiler;
+        cabalProject = nixpkgs.haskell-nix.cabalProject' (
+          {config, ...}: {
+            src = ./.;
+            name = "cardano-keys";
+            compiler-nix-name = lib.mkDefault defaultCompiler;
 
-          # we also want cross compilation to windows on linux (and only with default compiler).
-          crossPlatforms = p:
-            lib.optional (system == "x86_64-linux" && config.compiler-nix-name == crossCompilerVersion)
-            p.mingwW64;
+            # we also want cross compilation to windows on linux (and only with default compiler).
+            crossPlatforms = p:
+              lib.optional (
+                system == "x86_64-linux" && config.compiler-nix-name == crossCompilerVersion
+              )
+              p.mingwW64;
 
-          # CHaP input map, so we can find CHaP packages (needs to be more
-          # recent than the index-state we set!). Can be updated with
-          #
-          #  nix flake lock --update-input CHaP
-          #
-          inputMap = {
-            "https://chap.intersectmbo.org/" = inputs.CHaP;
-          };
-          # Also currently needed to make `nix flake lock --update-input CHaP` work.
-          cabalProjectLocal = ''
-            repository cardano-haskell-packages-local
-              url: file:${inputs.CHaP}
-              secure: True
-            active-repositories: hackage.haskell.org, cardano-haskell-packages-local
-          '';
-
-          shell.packages = p: [
-            # Packages in this repo
-            p.cardano-keys
-          ];
-          # tools we want in our shell, from hackage
-          shell.tools =
-            {
-              cabal = "3.16.1.0";
-            }
-            // lib.optionalAttrs (config.compiler-nix-name == defaultCompiler) {
-              # tools that work only with default compiler
-              ghcid = "0.8.9";
-              cabal-gild = "1.7.0.1";
-              fourmolu = "0.18.0.0";
-              haskell-language-server = {
-                src = inputs.hls;
-                configureArgs = "--disable-benchmarks --disable-tests";
-              };
-              hlint = "3.10";
+            # CHaP input map, so we can find CHaP packages (needs to be more
+            # recent than the index-state we set!). Can be updated with
+            #
+            #  nix flake lock --update-input CHaP
+            #
+            inputMap = {
+              "https://chap.intersectmbo.org/" = inputs.CHaP;
             };
-          # and from nixpkgs or other inputs
-          shell.nativeBuildInputs = with nixpkgs; [
-            gh
-            git
-            jq
-            yq-go
-            unstable.actionlint
-            shellcheck
-            blst
-            inputs.cardano-dev.packages.${system}.herald
-            (writeShellScriptBin "haskell-language-server-wrapper" ''exec haskell-language-server "$@"'')
-          ];
-          # disable Hoogle until someone request it
-          shell.withHoogle = false;
-          # Skip cross compilers for the shell
-          shell.crossPlatforms = _: [];
-          shell.shellHook = ''
-            export PATH="${nixpkgs.nix}/bin:$PATH"
-            ${pre-commit-check.shellHook}
-            export PATH="$(git rev-parse --show-toplevel)/scripts/devshell:$PATH"
-          '';
+            # Only a full CHaP repository carries its own tarballs; index-only
+            # leaves them to the inputMap and chap.intersectmbo.org.
+            cabalProjectLocal = lib.optionalString (builtins.pathExists "${inputs.CHaP}/package") ''
+              repository cardano-haskell-packages-local
+                url: file:${inputs.CHaP}
+                secure: True
+              active-repositories: hackage.haskell.org, cardano-haskell-packages-local
+            '';
 
-          # package customizations as needed. Where cabal.project is not
-          # specific enough, or doesn't allow setting these.
-          modules = [
-            ({...}: {
-              packages.cardano-keys = {
-                configureFlags = ["--ghc-option=-Werror"];
+            shell.packages = p: [
+              # Packages in this repo
+              p.cardano-keys
+            ];
+            # tools we want in our shell, from hackage
+            shell.tools =
+              {
+                cabal = "3.16.1.0";
+              }
+              // lib.optionalAttrs (config.compiler-nix-name == defaultCompiler) {
+                # tools that work only with default compiler
+                ghcid = "0.8.9";
+                cabal-gild = "1.7.0.1";
+                fourmolu = "0.18.0.0";
+                haskell-language-server = {
+                  src = inputs.hls;
+                  configureArgs = "--disable-benchmarks --disable-tests";
+                };
+                hlint = "3.10";
               };
-              # basement's hsc2hs output trips gcc >= 14's int-conversion error
-              # on the mingw cross toolchain; demote it back to a warning.
-              packages.basement.components.library.configureFlags = [
-                "--hsc2hs-option=--cflag=-Wno-int-conversion"
-              ];
-            })
-          ];
-        });
+            # and from nixpkgs or other inputs
+            shell.nativeBuildInputs = with nixpkgs; [
+              gh
+              git
+              jq
+              yq-go
+              unstable.actionlint
+              shellcheck
+              blst
+              inputs.cardano-dev.packages.${system}.herald
+              (writeShellScriptBin "haskell-language-server-wrapper" ''exec haskell-language-server "$@"'')
+            ];
+            # disable Hoogle until someone request it
+            shell.withHoogle = false;
+            # Skip cross compilers for the shell
+            shell.crossPlatforms = _: [];
+            shell.shellHook = ''
+              export PATH="${nixpkgs.nix}/bin:$PATH"
+              ${pre-commit-check.shellHook}
+              export PATH="$(git rev-parse --show-toplevel)/scripts/devshell:$PATH"
+            '';
+
+            # package customizations as needed. Where cabal.project is not
+            # specific enough, or doesn't allow setting these.
+            modules = [
+              ({...}: {
+                packages.cardano-keys = {
+                  configureFlags = ["--ghc-option=-Werror"];
+                };
+                # basement's hsc2hs output trips gcc >= 14's int-conversion error
+                # on the mingw cross toolchain; demote it back to a warning.
+                packages.basement.components.library.configureFlags = [
+                  "--hsc2hs-option=--cflag=-Wno-int-conversion"
+                ];
+              })
+            ];
+          }
+        );
         # ... and construct a flake from the cabal project
         flake = cabalProject.flake (
           lib.optionalAttrs (system == "x86_64-linux") {
@@ -205,7 +210,8 @@
                 then defaultCompiler
                 else stableCompiler;
             in
-              lib.genAttrs [osDependentStableCompiler crossCompilerVersion haddockCompiler] (compiler-nix-name: {
+              lib.genAttrs [osDependentStableCompiler crossCompilerVersion haddockCompiler]
+              (compiler-nix-name: {
                 inherit compiler-nix-name;
               });
           }
@@ -215,8 +221,7 @@
           wasm-pkgs = inputs.wasm-nixpkgs.legacyPackages.${system};
           wasi-sdk = inputs.ghc-wasm-meta.packages.${system}.wasi-sdk;
           wasm = {
-            libsodium =
-              wasm-pkgs.callPackage ./nix/libsodium.nix {inherit wasi-sdk;};
+            libsodium = wasm-pkgs.callPackage ./nix/libsodium.nix {inherit wasi-sdk;};
             secp256k1 = (wasm-pkgs.callPackage ./nix/secp256k1.nix {inherit wasi-sdk;}).overrideAttrs (_: {
               src = nixpkgs.secp256k1.src;
             });
@@ -224,7 +229,8 @@
               (wasm-pkgs.callPackage ./nix/blst.nix {
                 inherit wasi-sdk;
                 version = nixpkgs.blst.version;
-              }).overrideAttrs (_: {
+              }).overrideAttrs
+              (_: {
                 src = nixpkgs.blst.src;
               });
           };
@@ -244,22 +250,22 @@
           };
         flakeWithWasmShell = nixpkgs.lib.recursiveUpdate flake {
           devShells = wasmShell;
-          hydraJobs = {devShells = wasmShell;};
+          hydraJobs = {
+            devShells = wasmShell;
+          };
         };
       in
         nixpkgs.lib.recursiveUpdate flakeWithWasmShell rec {
           project = cabalProject;
           # add a required job, that's basically all hydraJobs.
-          hydraJobs =
-            nixpkgs.callPackages inputs.iohkNix.utils.ciJobsAggregates
-            {
-              ciJobs =
-                flakeWithWasmShell.hydraJobs
-                // {
-                  # This ensure hydra send a status for the required job (even if no change other than commit hash)
-                  revision = nixpkgs.writeText "revision" (inputs.self.rev or "dirty");
-                };
-            };
+          hydraJobs = nixpkgs.callPackages inputs.iohkNix.utils.ciJobsAggregates {
+            ciJobs =
+              flakeWithWasmShell.hydraJobs
+              // {
+                # This ensure hydra send a status for the required job (even if no change other than commit hash)
+                revision = nixpkgs.writeText "revision" (inputs.self.rev or "dirty");
+              };
+          };
           legacyPackages = {
             inherit cabalProject nixpkgs;
             # also provide hydraJobs through legacyPackages to allow building without system prefix:
