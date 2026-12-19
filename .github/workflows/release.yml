@@ -38,6 +38,10 @@ jobs:
 
       - uses: input-output-hk/cardano-dev/actions/herald-release@herald-release-0.0.3.1
         with:
+          # The default herald-0.2.0.0 flake trusts the old Hydra key, so Nix
+          # rebuilds GHC. Drop this pin when the action downloads release binaries.
+          # https://github.com/IntersectMBO/cardano-dev/issues/60
+          herald-ref: github:input-output-hk/cardano-dev/445bda9e42269d218bd147035e31133d12e8aaf7
           package: ${{ inputs.package }}
           version: ${{ inputs.version }}
           base-branch: ${{ inputs.branch || github.ref_name }}
