@@ -51,7 +51,7 @@ git checkout -b release/cardano-keys-11.1.0.0
 
 1. Run herald to generate changelog and release commit:
 ```bash
-nix run github:input-output-hk/cardano-dev#herald -- batch --commit-tag
+nix run github:input-output-hk/cardano-dev#herald -- batch --commit-tag --auto-version cardano-keys
 ```
 
 1. Push the branch, open a release PR.
