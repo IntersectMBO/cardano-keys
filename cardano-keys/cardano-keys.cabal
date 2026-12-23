@@ -1,6 +1,6 @@
 cabal-version: 3.8
 name: cardano-keys
-version: 11.1.0.0
+version: 12.0.0.0
 synopsis: Cardano key types and their serialisation
 description:
   This library holds the Cardano key types and the serialisations they have:
