@@ -1,0 +1,6 @@
+project: cardano-keys
+pr: 20
+kind:
+  - compatible
+description: |
+  Allow `cardano-ledger-core` 1.25 and `cardano-ledger-shelley` 1.22, for `cardano-node` 12.0.

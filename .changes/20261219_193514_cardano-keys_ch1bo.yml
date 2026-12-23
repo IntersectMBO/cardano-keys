@@ -1,5 +1,0 @@
-description: Release cardano-keys 11.1.0.0
-kind:
-- release
-pr: 19
-project: cardano-keys
