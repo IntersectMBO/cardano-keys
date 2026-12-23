@@ -1,5 +1,11 @@
 # Changelog for cardano-keys
 
+## 12.0.0.0 -- 2026-12-24
+
+- Allow `cardano-ledger-core` 1.25 and `cardano-ledger-shelley` 1.22, for `cardano-node` 12.0.
+  (compatible)
+  [PR 20](https://github.com/intersectmbo/cardano-keys/pull/20)
+
 ## 11.1.0.0 -- 2026-12-19
 
 - Build against `cardano-crypto-class` 2.7. BLS verification keys now serialise uncompressed, which changes their `bls_vk` Bech32 encoding. Proofs of possession use the IETF `BLS_POP_` domain separation tag, so proofs made by earlier versions do not verify. The BLS text envelope types are spelled `Minimal-Signature-Size` instead of `Mininimal-Signature-Size`.
